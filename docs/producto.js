@@ -1,32 +1,9 @@
-const productos = [
-    {
-        id: 7,
-        nombre: "SUDADERA URBAN",
-        precio: 150000,
-        categoria: "sudaderas",
-        descripcion: "te veras super increible",
-        imagen: "imagenes/sudadera.jpg"
-    },
-    {
-        id: 6,
-        nombre: "CAMISETA STREET",
-        precio: 50000,
-        categoria: "camisetas",
-        descripcion: "te veras super increible",
-        imagen: "imagenes/camiseta.jpg"
-    },
-    {
-        id: 5,
-        nombre: "PANTALON BAGGY",
-        precio: 50000,
-        categoria: "camisetas",
-        descripcion: "te veras super increible",
-        imagen: "imagenes/pantalon.jpg"
-    }
-];
 
+const API = "https://urban-style-rok5.onrender.com/api";
+
+// Elementos HTML
 const parametros = new URLSearchParams(window.location.search);
-const idProducto = Number(parametros.get("id"));
+const idProducto = parametros.get("id");
 
 const nombreProducto = document.getElementById("nombre-producto");
 const descripcionProducto = document.getElementById("descripcion-producto");
@@ -35,38 +12,104 @@ const imagenProducto = document.getElementById("imagen-producto");
 const botonCarrito = document.getElementById("agregar-carrito");
 const mensajeCarrito = document.getElementById("mensaje-carrito");
 
-const productoActual = productos.find(p => p.id === idProducto);
+const tallas = document.querySelectorAll(".talla");
 
-function mostrarError() {
+let productoActual = null;
+
+// =====================================
+// 1. CARGAR PRODUCTO DESDE LA API
+// =====================================
+
+async function cargarProducto() {
+    nombreProducto.textContent = "CARGANDO PRODUCTO...";
+    botonCarrito.disabled = true;
+
+    try {
+        const respuesta = await fetch(`${API}/productos`);
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudieron consultar los productos");
+        }
+
+        const productos = await respuesta.json();
+
+        productoActual = productos.find(
+            producto => String(producto.id) === String(idProducto)
+        );
+
+        if (!productoActual) {
+            mostrarError("No pudimos encontrar este producto. Regresa al catálogo.");
+            return;
+        }
+
+        mostrarProducto();
+
+    } catch (error) {
+        console.error("Error al cargar el producto:", error);
+
+        mostrarError(
+            "No se pudo cargar el producto. Intenta nuevamente."
+        );
+    }
+}
+
+// =====================================
+// 2. MOSTRAR PRODUCTO
+// =====================================
+
+function mostrarProducto() {
+    nombreProducto.textContent = productoActual.nombre;
+
+    descripcionProducto.textContent =
+        productoActual.descripcion || "Descubre esta prenda de URBAN STYLE.";
+
+    precioProducto.textContent =
+        "$" + Number(productoActual.precio).toLocaleString("es-CO") + " COP";
+
+    imagenProducto.src = productoActual.imagen || "imagenes/sin-imagen.jpg";
+    imagenProducto.alt = productoActual.nombre;
+
+    imagenProducto.onerror = function () {
+        this.alt = "Imagen no disponible";
+    };
+
+    botonCarrito.disabled = false;
+}
+
+// =====================================
+// 3. MOSTRAR ERRORES
+// =====================================
+
+function mostrarError(mensaje) {
     nombreProducto.textContent = "PRODUCTO NO ENCONTRADO";
-    descripcionProducto.textContent = "Regresa al catálogo.";
+    descripcionProducto.textContent = mensaje;
+    precioProducto.textContent = "";
     botonCarrito.disabled = true;
 }
 
-if (productoActual) {
-    nombreProducto.textContent = productoActual.nombre;
-    descripcionProducto.textContent = productoActual.descripcion;
-    precioProducto.textContent =
-        "$" + productoActual.precio.toLocaleString("es-CO") + " COP";
-
-    imagenProducto.src = productoActual.imagen;
-    imagenProducto.alt = productoActual.nombre;
-} else {
-    mostrarError();
-}
-
-const tallas = document.querySelectorAll(".talla");
+// =====================================
+// 4. SELECCIONAR TALLA
+// =====================================
 
 tallas.forEach(talla => {
     talla.addEventListener("click", () => {
-        tallas.forEach(otra => otra.classList.remove("seleccionada"));
+        tallas.forEach(otra => {
+            otra.classList.remove("seleccionada");
+        });
+
         talla.classList.add("seleccionada");
         mensajeCarrito.textContent = "";
     });
 });
 
+// =====================================
+// 5. AGREGAR AL CARRITO
+// =====================================
+
 botonCarrito.addEventListener("click", () => {
-    const tallaSeleccionada = document.querySelector(".talla.seleccionada");
+    const tallaSeleccionada = document.querySelector(
+        ".talla.seleccionada"
+    );
 
     if (!productoActual) {
         mensajeCarrito.textContent = "No se encontró el producto.";
@@ -83,14 +126,14 @@ botonCarrito.addEventListener("click", () => {
     const nuevoProducto = {
         id: productoActual.id,
         nombre: productoActual.nombre,
-        precio: productoActual.precio,
+        precio: Number(productoActual.precio),
         imagen: productoActual.imagen,
         talla: tallaSeleccionada.textContent,
         cantidad: 1
     };
 
     const existente = carrito.find(item =>
-        item.id === nuevoProducto.id &&
+        String(item.id) === String(nuevoProducto.id) &&
         item.talla === nuevoProducto.talla
     );
 
@@ -101,5 +144,12 @@ botonCarrito.addEventListener("click", () => {
     }
 
     localStorage.setItem("carrito", JSON.stringify(carrito));
+
     mensajeCarrito.textContent = "¡Producto agregado al carrito!";
 });
+
+// =====================================
+// 6. INICIAR
+// =====================================
+
+cargarProducto();
