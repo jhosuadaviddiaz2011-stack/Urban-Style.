@@ -1037,3 +1037,204 @@ footer > p {
         font-size: 20px;
     }
 }
+
+/* =====================================
+   PANEL ADMINISTRATIVO - NUEVO DISEÑO
+===================================== */
+
+#inicio-sesion {
+    width: 90%;
+    max-width: 430px;
+    margin: 90px auto;
+    padding: 40px;
+    background: #111;
+    border: 1px solid #C6A15B;
+    border-radius: 12px;
+    text-align: center;
+}
+
+#inicio-sesion h1,
+#panel-admin h1 {
+    color: #C6A15B;
+    letter-spacing: 2px;
+}
+
+#formulario-login {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: left;
+    margin-top: 30px;
+}
+
+#formulario-login label,
+#formulario-producto label {
+    color: #C6A15B;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+#formulario-login input,
+#formulario-producto input,
+#formulario-producto select,
+#formulario-producto textarea {
+    width: 100%;
+    padding: 14px;
+    background: #1b1b1b;
+    border: 1px solid #444;
+    border-radius: 5px;
+    color: white;
+    outline: none;
+}
+
+#formulario-login input:focus,
+#formulario-producto input:focus,
+#formulario-producto select:focus,
+#formulario-producto textarea:focus {
+    border-color: #C6A15B;
+}
+
+#formulario-login button,
+#formulario-producto button,
+#cerrar-sesion,
+#lista-productos button {
+    padding: 13px 20px;
+    background: #C6A15B;
+    color: #000;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+#formulario-login button:hover,
+#formulario-producto button:hover,
+#cerrar-sesion:hover,
+#lista-productos button:hover {
+    background: white;
+    transform: translateY(-2px);
+}
+
+#panel-admin {
+    width: 90%;
+    max-width: 1150px;
+    margin: 50px auto;
+    padding: 30px;
+}
+
+#panel-admin > h1 {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+#panel-admin > h2 {
+    margin-top: 45px;
+    margin-bottom: 20px;
+    color: #C6A15B;
+    letter-spacing: 2px;
+}
+
+#cerrar-sesion {
+    display: block;
+    margin-left: auto;
+}
+
+#formulario-producto {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 30px;
+}
+
+#formulario-producto label {
+    align-self: end;
+}
+
+#formulario-producto textarea,
+#formulario-producto button {
+    grid-column: 1 / -1;
+}
+
+#formulario-producto textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+#mensaje-login,
+#mensaje-producto {
+    color: #C6A15B;
+    text-align: center;
+    margin-top: 20px;
+}
+
+/* TARJETAS DE PRODUCTOS */
+
+#lista-productos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 25px;
+    margin-top: 25px;
+}
+
+.admin-producto {
+    background: #141414;
+    border: 1px solid #333;
+    border-radius: 10px;
+    overflow: hidden;
+    padding-bottom: 20px;
+    transition: 0.3s;
+}
+
+.admin-producto:hover {
+    border-color: #C6A15B;
+    transform: translateY(-4px);
+}
+
+.admin-producto img {
+    display: block;
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    background: #222;
+}
+
+.admin-producto h3 {
+    color: white;
+    padding: 0 18px;
+    margin-top: 20px;
+}
+
+.admin-producto p {
+    color: #C6A15B;
+    padding: 0 18px;
+    font-weight: bold;
+}
+
+.admin-producto button {
+    margin-left: 18px;
+}
+
+@media (max-width: 600px) {
+    #panel-admin {
+        width: 95%;
+        padding: 10px;
+    }
+
+    #formulario-producto {
+        grid-template-columns: 1fr;
+        padding: 20px;
+    }
+
+    #formulario-producto textarea,
+    #formulario-producto button {
+        grid-column: auto;
+    }
+
+    #inicio-sesion {
+        margin: 50px auto;
+        padding: 25px;
+    }
+}

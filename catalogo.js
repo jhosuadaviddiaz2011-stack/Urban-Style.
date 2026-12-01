@@ -1,5 +1,5 @@
 
-const API = "http://localhost:3000/api";
+const API = "https://urban-style-rok5.onrender.com/api";
 
 const buscador = document.getElementById("buscar-producto");
 const contenedor = document.getElementById("contenedor-productos");
