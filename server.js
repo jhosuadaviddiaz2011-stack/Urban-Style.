@@ -311,6 +311,11 @@ app.delete("/api/productos/:id", verificarAdmin, async (req, res) => {
 // =====================================
 
 
+
+ // =====================================
+ // 9. REGISTRAR PEDIDOS
+ // =====================================
+
 app.post("/api/pedidos", async (req, res) => {
     const {
         nombre_cliente,
@@ -321,7 +326,121 @@ app.post("/api/pedidos", async (req, res) => {
         productos
     } = req.body;
 
-}) 
+    // Validar datos del cliente
+    if (
+        typeof nombre_cliente !== "string" || !nombre_cliente.trim() ||
+        typeof correo !== "string" || !correo.trim() ||
+        typeof telefono !== "string" || !telefono.trim() ||
+        typeof direccion !== "string" || !direccion.trim() ||
+        typeof ciudad !== "string" || !ciudad.trim() ||
+        !Array.isArray(productos) || productos.length === 0
+    ) {
+        return res.status(400).json({
+            mensaje: "Completa todos los datos del pedido."
+        });
+    }
+
+    // Validar productos y cantidades
+    const productosValidos = productos.every(producto =>
+        Number.isInteger(Number(producto.id)) &&
+        Number(producto.id) > 0 &&
+        Number.isInteger(Number(producto.cantidad)) &&
+        Number(producto.cantidad) > 0 &&
+        typeof producto.talla === "string" &&
+        producto.talla.trim()
+    );
+
+    if (!productosValidos) {
+        return res.status(400).json({
+            mensaje: "Los productos del pedido no son válidos."
+        });
+    }
+
+    const conexion = await pool.connect();
+
+    try {
+        await conexion.query("BEGIN");
+
+        const ids = productos.map(producto => Number(producto.id));
+
+        // Consultar precios reales en Supabase
+        const resultadoProductos = await conexion.query(
+            "SELECT id, nombre, precio FROM productos WHERE id = ANY($1::int[])",
+            [ids]
+        );
+
+        const productosDB = resultadoProductos.rows;
+
+        if (productosDB.length !== new Set(ids).size) {
+            await conexion.query("ROLLBACK");
+
+            return res.status(400).json({
+                mensaje: "Uno o varios productos ya no están disponibles."
+            });
+        }
+
+        // Calcular total desde los precios de la base de datos
+        let total = 0;
+
+        const detallePedido = productos.map(item => {
+            const productoDB = productosDB.find(
+                producto => Number(producto.id) === Number(item.id)
+            );
+
+            const precio = Number(productoDB.precio);
+            const cantidad = Number(item.cantidad);
+
+            total += precio * cantidad;
+
+            return {
+                id: Number(productoDB.id),
+                nombre: productoDB.nombre,
+                precio,
+                cantidad,
+                talla: item.talla
+            };
+        });
+
+        // Guardar pedido en Supabase
+        const resultadoPedido = await conexion.query(
+            `INSERT INTO pedidos
+            (nombre_cliente, correo, direccion, productos, total, telefono, ciudad)
+            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            RETURNING id`,
+            [
+                nombre_cliente.trim(),
+                correo.trim(),
+                direccion.trim(),
+                JSON.stringify(detallePedido),
+                total,
+                telefono.trim(),
+                ciudad.trim()
+            ]
+        );
+
+        await conexion.query("COMMIT");
+
+        // Responder al navegador
+        return res.status(201).json({
+            mensaje: "Pedido registrado correctamente.",
+            pedidoId: resultadoPedido.rows[0].id,
+            total
+        });
+
+    } catch (error) {
+        await conexion.query("ROLLBACK");
+
+        console.error("Error al registrar pedido:", error);
+
+        return res.status(500).json({
+            mensaje: "No se pudo registrar el pedido."
+        });
+
+    } finally {
+        conexion.release();
+    }
+});
+
 
    
 
